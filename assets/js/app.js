@@ -216,10 +216,13 @@
   var layer = $('#layer'), lastFocus = null;
   function openSheet(title, body, foot, onReady) {
     closeSheet(true); lastFocus = document.activeElement;
-    layer.innerHTML = '<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="grab"></div>' +
+    layer.innerHTML = '<div class="scrim" data-close></div><div class="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="grab"></div>' +
       '<div class="sh-h"><h3>' + esc(title) + '</h3><button class="x" data-close aria-label="' + t('close') + '">' + I.x + '</button></div><div class="sh-b">' + body + '</div>' + (foot ? '<div class="sh-f">' + foot + '</div>' : '') + '</div>';
-    requestAnimationFrame(function () { $('.scrim', layer).classList.add('show'); $('.sheet', layer).classList.add('show'); var f = $('.sheet .x', layer); if (f) f.focus(); });
+    requestAnimationFrame(function () { $('.scrim', layer).classList.add('show'); $('.sheet', layer).classList.add('show'); var f = $('.sheet', layer); if (f) f.focus({ preventScroll: true }); });
     document.body.style.overflow = 'hidden';
+    // The phone's Back button closes the sheet instead of leaving the app.
+    if (!(history.state && history.state.sheet)) history.pushState({ sheet: 1 }, '');
+    dragToClose($('.sheet', layer));
     if (onReady) onReady($('.sheet', layer));
   }
   function closeSheet(instant) {
@@ -227,10 +230,26 @@
     document.body.style.overflow = '';
     if (!sh) return;
     if (instant) { layer.innerHTML = ''; return; }
+    if (history.state && history.state.sheet) history.back();
     sh.classList.remove('show'); sc.classList.remove('show');
     setTimeout(function () { if (!$('.sheet.show', layer)) layer.innerHTML = ''; }, 420);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
     setTab(currentTab());
+  }
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (history.state && history.state.sheet) history.replaceState(null, '');
+  window.addEventListener('popstate', function () { if ($('.sheet.show', layer) && !(history.state && history.state.sheet)) closeSheet(); });
+  function dragToClose(sh) {
+    var y0 = 0, dy = 0, t0 = 0, on = false;
+    ['.grab', '.sh-h'].forEach(function (s) {
+      var h = $(s, sh);
+      h.addEventListener('touchstart', function (e) { if (window.innerWidth > 899 || e.target.closest('.x')) return; on = true; y0 = e.touches[0].clientY; dy = 0; t0 = e.timeStamp; sh.classList.add('drag'); }, { passive: true });
+      h.addEventListener('touchmove', function (e) { if (!on) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = 'translate(-50%,' + dy + 'px)'; }, { passive: true });
+      ['touchend', 'touchcancel'].forEach(function (n) { h.addEventListener(n, function (e) {
+        if (!on) return; on = false; sh.classList.remove('drag'); void sh.offsetWidth; sh.style.transform = '';
+        if (n === 'touchend' && (dy > 110 || (dy > 30 && dy / (e.timeStamp - t0) > 0.5))) closeSheet();
+      }); });
+    });
   }
   function optGroup(name, list, checkedIdx, type) {
     return '<div class="opts">' + list.map(function (o, i) {
@@ -354,7 +373,7 @@
     return lines.join('\n');
   }
   function openDone(no, msg) {
-    var body = '<div class="done"><div class="ok">' + I.check + '</div><h4 class="p-name">' + t('thanks') + '</h4><p class="p-desc">' + t('orderNo') + ': <b dir="ltr">' + no + '</b></p><p class="p-desc">' + t('thanksP') + '</p></div>';
+    var body = '<div class="done"><div class="ok">' + I.check + '</div><h4 class="p-name">' + t('thanks') + '</h4><p class="p-desc">' + t('orderNo') + ': <b dir="ltr" class="selectable">' + no + '</b></p><p class="p-desc">' + t('thanksP') + '</p></div>';
     var foot = '<div class="btns"><a class="btn btn-wa" href="' + waLink(msg) + '" target="_blank" rel="noopener">' + I.wa + t('waAgain') + '</a><a class="btn btn-call" href="' + telLink + '">' + I.phone + t('callNow') + '</a></div>' +
       '<div class="btns" style="margin-top:10px"><button class="btn btn-acc" id="sentO">' + t('sent') + '</button><button class="btn btn-ghost" id="backO">' + t('backCart') + '</button></div>' +
       '<div class="btns" style="margin-top:10px"><button class="btn btn-ghost" id="copyO">' + t('copy') + '</button></div><p class="hint" style="text-align:center">' + t('keepNote') + '</p>';
@@ -467,6 +486,9 @@
   window.addEventListener('resize', function () { setTab(activeTab); });
 
   if (!root.dataset.theme && window.matchMedia('(prefers-color-scheme: dark)').matches) root.dataset.theme = 'dark';
+  $('meta[name=theme-color]').content = root.dataset.theme === 'dark' ? '#1C1113' : '#C88A93';
+  // Long press on a photo must not open the browser menu.
+  document.addEventListener('contextmenu', function (e) { if (window.matchMedia('(pointer:coarse)').matches && !e.target.closest('input,textarea,.selectable')) e.preventDefault(); });
   renderStatic(); renderMenu(''); setTab('home'); runIntro();
   window.BellaUI = { openSheet: openSheet, toast: toast, online: true };
 })();
