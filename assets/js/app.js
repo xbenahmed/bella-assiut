@@ -308,8 +308,8 @@
     activeTab = name;
     var idx = tabs.indexOf(name); var btns = $$('.tab'); if (!btns.length) return;
     btns.forEach(function (b, i) { b.classList.toggle('on', i === idx); });
-    var dock = $('#dock'), lens = $('#lens'), w = (dock.clientWidth - 12) / 4;
-    lens.style.width = w + 'px'; lens.style.insetInlineStart = (6 + idx * w) + 'px';
+    var lens = $('#lens');
+    lens.style.width = 'calc((100% - 12px) / 4)'; lens.style.insetInlineStart = 'calc(6px + ' + idx + ' * ((100% - 12px) / 4))';
   }
   function scrollTab() {
     var y = window.scrollY, h = window.innerHeight;
