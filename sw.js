@@ -1,4 +1,4 @@
-const C='bella-v4';
+const C='bella-v5';
 const CORE=['./','index.html','assets/css/style.css','assets/js/data.js','assets/js/app.js','assets/icons/icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
