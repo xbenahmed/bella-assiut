@@ -11,7 +11,7 @@
   /* ---------- text ---------- */
   var T = {
     ar: { skip: 'تخطي', heroTitle: 'أهلاً بيك في بيلا', heroLead: 'ديزرت وقهوة على كورنيش النيل في أسيوط. اطلب من هنا، والطلب يوصل لبيلا على واتساب.',
-      search: 'دوّر في المنيو', open: 'مفتوح 24 ساعة', delivery: 'توصيل واستلام', newBadge: 'جديد', season: 'الموسم', from: 'من', egp: 'ج', ask: 'اسأل عن السعر',
+      search: 'دوّر في المنيو', open: 'مفتوح 24 ساعة', delivery: 'توصيل واستلام', newBadge: 'جديد', season: 'الموسم', from: 'من', egp: 'ج', 
       items: 'صنف', home: 'الرئيسية', menu: 'المنيو', cart: 'السلة', contact: 'تواصل', add: 'أضف', addToCart: 'أضف للسلة', choose: 'اختار', sauce: 'الصوص',
       extras: 'إضافات', note: 'ملاحظة على الصنف', notePh: 'مثلاً: من غير مكسرات', qty: 'الكمية', added: 'اتضاف للسلة', emptyCart: 'السلة فاضية لسه',
       browse: 'شوف المنيو', subtotal: 'المجموع', deliveryFee: 'التوصيل', feeNote: 'بتتأكد على واتساب', total: 'الإجمالي', checkout: 'كمّل الطلب',
@@ -25,7 +25,7 @@
       footer: 'نسخة تجريبية من متجر بيلا. الأسعار من منيو بيلا الحالي، وبتتأكد مع بيلا عند الطلب.', theme: 'الوضع', priceNote: 'الأسعار من منيو بيلا الحالي',
       pickHint: 'هتستلم من بيلا، كورنيش النيل أمام قصر ألكسان' },
     en: { skip: 'Skip', heroTitle: 'Welcome to Bella', heroLead: 'Desserts and coffee on the Nile Corniche in Assiut. Order here and your order reaches Bella on WhatsApp.',
-      search: 'Search the menu', open: 'Open 24 hours', delivery: 'Delivery & pickup', newBadge: 'New', season: 'Seasonal', from: 'from', egp: 'EGP', ask: 'Ask for price',
+      search: 'Search the menu', open: 'Open 24 hours', delivery: 'Delivery & pickup', newBadge: 'New', season: 'Seasonal', from: 'from', egp: 'EGP', 
       items: 'items', home: 'Home', menu: 'Menu', cart: 'Cart', contact: 'Contact', add: 'Add', addToCart: 'Add to cart', choose: 'Choose', sauce: 'Sauce',
       extras: 'Extras', note: 'Note for this item', notePh: 'e.g. no nuts', qty: 'Quantity', added: 'Added to cart', emptyCart: 'Your cart is empty',
       browse: 'Browse the menu', subtotal: 'Subtotal', deliveryFee: 'Delivery', feeNote: 'confirmed on WhatsApp', total: 'Total', checkout: 'Checkout',
@@ -65,6 +65,13 @@
   var mono = function () { return '<span class="mono" aria-hidden="true"><svg viewBox="12 23 788 877"><use href="#logo"/></svg></span>'; };
 
   /* ---------- data helpers ---------- */
+  // Items with no price stay in data.js but are hidden; add price or options and they show up.
+  D.categories.forEach(function (c) { c.items = c.items.filter(function (p) { return p.price != null || p.options; }); });
+  // "New" needs at least 3 items to be its own section; until then they lead the desserts.
+  D.categories = D.categories.filter(function (c) {
+    if (c.id !== 'new' || c.items.length > 2) return c.items.length > 0;
+    var d = D.categories.filter(function (x) { return x.id === 'desserts'; })[0]; d.items = c.items.concat(d.items); return false;
+  });
   var ALL = []; D.categories.forEach(function (c) { c.items.forEach(function (p) { p.cat = c.id; ALL.push(p); }); });
   var byId = {}; ALL.forEach(function (p) { byId[p.id] = p; });
   var catById = {}; D.categories.forEach(function (c) { catById[c.id] = c; });
@@ -80,7 +87,6 @@
   }), SYNONYMS);
   var minPrice = function (p) { return p.options ? Math.min.apply(null, p.options.map(function (o) { return o.price; })) : p.price; };
   var priceHtml = function (p) {
-    if (p.ask) return '<span class="askp">' + t('ask') + '</span>';
     if (p.options) {
       var ps = p.options.map(function (o) { return o.price; }); var mn = Math.min.apply(null, ps), mx = Math.max.apply(null, ps);
       return '<span class="price">' + (mn === mx ? '' : '<small>' + t('from') + ' </small>') + money(mn) + '</span>';
@@ -91,7 +97,6 @@
   var NO_CREAM = /^(turkish|espresso|iced-espresso|orange-cider|apple-cider|mj-|it-|rb-)/;
   var BOBA_OK = function (p) { return p.cat === 'iced-coffee' || /^sm-/.test(p.id); };
   var extrasFor = function (p) {
-    if (p.ask) return [];
     if (['desserts', 'waffle', 'winter', 'icecream', 'new'].indexOf(p.cat) > -1 && !isDrink(p)) return D.extras.filter(function (e) { return ['آيس كريم', 'كريمة', 'مكسرات', 'أي صوص', 'فستق'].indexOf(e.ar) > -1; });
     if (isDrink(p)) return D.extras.filter(function (e) {
       if (e.ar === 'بوبا') return BOBA_OK(p);
@@ -134,7 +139,7 @@
   var telLink = 'tel:' + S.call;
   var featured = function (p, small) {
     return '<div class="feature glass"><img src="' + IMG + p.img + '" alt="" loading="lazy"><div class="t"><small>' + t('newBadge') + '</small><b>' + esc(L(p.name)) + '</b>' +
-      (p.ask ? '<span class="askp">' + t('ask') + '</span>' : '<span class="pr">' + money(minPrice(p)) + '</span>') + '</div>' +
+      '<span class="pr">' + money(minPrice(p)) + '</span>' + '</div>' +
       '<button class="add" data-open="' + p.id + '" aria-label="' + esc(t('addToCart') + ': ' + L(p.name)) + '">' + I.plus + '</button></div>';
   };
   function renderStatic() {
@@ -159,7 +164,7 @@
       '<div class="c-card rv"><h2>' + t('branch') + '</h2><p>' + esc(L(S.address)) + '<br>' + esc(L(S.hours)) + ' · ' + t('delivery') + '</p>' +
       '<div class="btns"><a class="btn btn-wa" href="' + waLink(t('waHello')) + '" target="_blank" rel="noopener">' + I.wa + t('orderWa') + '</a>' +
       '<a class="btn btn-call" href="' + telLink + '">' + I.phone + t('callNow') + '</a></div>' +
-      '<div class="btns" style="margin-top:10px"><a class="btn btn-ghost" href="' + S.maps + '" target="_blank" rel="noopener">' + I.pin + t('map') + '</a></div>' +
+      '<div class="btns" style="margin-top:10px"><a class="btn btn-ghost" href="' + S.maps + '" target="_blank" rel="noopener">' + I.pin + t('map') + '</a><button class="btn btn-ghost" data-install-row hidden>' + (lang === 'en' ? 'Install app' : 'ثبّت التطبيق') + '</button></div>' +
       '<div class="socials"><a href="' + S.facebook + '" target="_blank" rel="noopener" aria-label="Facebook">' + I.fb + '</a><a href="' + S.instagram + '" target="_blank" rel="noopener" aria-label="Instagram">' + I.ig + '</a><a href="' + S.tiktok + '" target="_blank" rel="noopener" aria-label="TikTok">' + I.tt + '</a></div></div>';
     $('#foot').innerHTML = '<svg viewBox="12 23 788 877" style="height:38px;color:var(--acc);margin:0 auto 8px" aria-hidden="true"><use href="#logo"/></svg>' + esc(t('footer'));
     updateCounts();
@@ -168,11 +173,11 @@
     var tag = p.tag === 'new' ? '<span class="tag glass">' + t('newBadge') + '</span>' : p.tag === 'season' ? '<span class="tag glass">' + t('season') + '</span>' : '';
     return '<button class="card rv" data-open="' + p.id + '" aria-label="' + esc(L(p.name)) + '"><span class="ph">' + (p.img ? '<img src="' + IMG + p.img + '" alt="" loading="lazy">' : mono()) + tag + '</span>' +
       '<span class="bd"><span class="nm">' + esc(L(p.name)) + '</span><span class="ds">' + esc(L(p.desc) || (p.options ? p.options.map(L).join('، ') : '')) + '</span>' +
-      '<span class="ft">' + priceHtml(p) + (p.ask ? '' : '<span class="add" aria-hidden="true">' + I.plus + '</span>') + '</span></span></button>';
+      '<span class="ft">' + priceHtml(p) + '<span class="add" aria-hidden="true">' + I.plus + '</span>' + '</span></span></button>';
   }
   function rowHtml(p) {
     return '<button class="row" data-open="' + p.id + '"><span class="nm">' + esc(L(p.name)) + (p.options ? ' <small style="color:var(--mute)">(' + p.options.map(function (o) { return L(o) + ' ' + o.price; }).join(' / ') + ')</small>' : '') + '</span>' +
-      priceHtml(p) + (p.ask ? '' : '<span class="add" aria-hidden="true">' + I.plus + '</span>') + '</button>';
+      priceHtml(p) + '<span class="add" aria-hidden="true">' + I.plus + '</span>' + '</button>';
   }
   function gridHtml(items) {
     var withImg = items.filter(function (p) { return p.img; }), noImg = items.filter(function (p) { return !p.img; });
@@ -186,7 +191,7 @@
         (r.exact ? '' : '<p class="sec-note">' + t('maybe').replace('%s', q) + '</p>') +
         '<div class="list rv">' + r.items.map(rowHtml).join('') + '</div></section>';
     } else {
-      var pop = ALL.filter(function (p) { return p.img && !p.ask; }).slice(0, 6);
+      var pop = ALL.filter(function (p) { return p.img; }).slice(0, 6);
       html = '<section class="sec" id="c-results"><p class="sec-note" style="margin-top:4px">' + t('noMatch').replace('%s', q) + '</p><div class="grid">' + pop.map(cardHtml).join('') + '</div></section>';
     }
     $('#sections').innerHTML = html;
@@ -234,14 +239,8 @@
   }
   function openProduct(id) {
     var p = byId[id]; if (!p) return;
-    var img = '<div class="p-img">' + (p.img ? '<img src="' + IMG + p.img + '" alt="' + esc(L(p.name)) + '">' : mono()) + '</div>';
-    var body = img + '<h4 class="p-name">' + esc(L(p.name)) + '</h4>' + (L(p.desc) ? '<p class="p-desc">' + esc(L(p.desc)) + '</p>' : '');
-    if (p.ask) {
-      var msg = lang === 'en' ? 'Hi Bella, how much is ' + p.name.en + '?' : 'السلام عليكم، بكام ' + p.name.ar + '؟';
-      body += '<p class="p-desc" style="margin-top:12px">' + (lang === 'en' ? 'Bella hasn\'t published this price yet. Ask them directly:' : 'بيلا لسه ما نشرتش سعر الصنف ده. اسألهم على طول:') + '</p>';
-      var foot = '<div class="btns"><a class="btn btn-wa" href="' + waLink(msg) + '" target="_blank" rel="noopener">' + I.wa + t('askWa') + '</a><a class="btn btn-call" href="' + telLink + '">' + I.phone + t('callNow') + '</a></div>';
-      return openSheet(L(p.name), body, foot);
-    }
+    var img = p.img ? '<div class="p-img"><img src="' + IMG + p.img + '" alt="' + esc(L(p.name)) + '"></div>' : '';
+    var body = img + (L(p.desc) ? '<p class="p-desc">' + esc(L(p.desc)) + '</p>' : '');
     if (p.options) body += '<div class="grp"><h4>' + t('choose') + '</h4>' + optGroup('opt', p.options, 0) + '</div>';
     if (p.sauce) body += '<div class="grp"><h4>' + t('sauce') + '</h4>' + optGroup('sauce', D.sauces, 0) + '</div>';
     var ex = extrasFor(p);
@@ -321,6 +320,7 @@
         ['fn', 'fp', 'fa'].forEach(function (k) { $('#' + k + 'E', sh).textContent = errs[k] || ''; $('#' + k, sh).closest('.field').classList.toggle('bad', !!errs[k]); });
         var first = ['fn', 'fp', 'fa'].filter(function (k) { return errs[k]; })[0];
         if (first) { $('#' + first, sh).focus(); return; }
+        if (window.BellaUI.online === false) return;
         try { localStorage.setItem('bella-form', JSON.stringify({ name: form.name, phone: form.phone, address: form.address })); } catch (e) {}
         var no = orderNo();
         var msg = buildMsg(no);
@@ -378,7 +378,7 @@
     var idx = tabs.indexOf(name); var btns = $$('.tab'); if (!btns.length) return;
     btns.forEach(function (b, i) { b.classList.toggle('on', i === idx); });
     var lens = $('#lens');
-    lens.style.width = 'calc((100% - 12px) / 4)'; lens.style.insetInlineStart = 'calc(6px + ' + idx + ' * ((100% - 12px) / 4))';
+    lens.style.transform = 'translate3d(' + (root.dir === 'ltr' ? 1 : -1) * idx * 100 + '%,0,0)';
   }
   function scrollTab() {
     var y = window.scrollY, h = window.innerHeight;
@@ -387,15 +387,21 @@
     if (m && m.getBoundingClientRect().top < h * 0.6) return 'menu';
     return 'home';
   }
+  // While a tab tap is scrolling the page, the lens stays on the tapped tab.
+  var navLock = false, lockT;
+  function unlockSoon() { clearTimeout(lockT); lockT = setTimeout(function () { navLock = false; }, 140); }
+  function lockNav() { navLock = true; unlockSoon(); }
+  ['touchstart', 'wheel'].forEach(function (n) { window.addEventListener(n, function () { navLock = false; }, { passive: true }); });
   var lastY = 0, ticking = false;
   function onScroll() {
+    if (navLock) unlockSoon();
     if (ticking) return; ticking = true;
     requestAnimationFrame(function () {
       var y = window.scrollY, dock = $('#dock');
       $('#top').classList.toggle('scrolled', y > 10);
       if (y > lastY + 8 && y > 220) dock.classList.add('compact'); else if (y < lastY - 8) dock.classList.remove('compact');
       lastY = y;
-      if (!$('.sheet.show', layer)) { var s = scrollTab(); if (s !== activeTab) setTab(s); }
+      if (!navLock && !$('.sheet.show', layer)) { var s = scrollTab(); if (s !== activeTab) setTab(s); }
       ticking = false;
     });
   }
@@ -444,7 +450,7 @@
     if (el.hasAttribute('data-close')) { closeSheet(); if (el.hasAttribute('data-gomenu')) setTimeout(function () { $('#menu').scrollIntoView(); }, 50); return; }
     if (el.hasAttribute('data-go')) { var s = $('#c-' + el.getAttribute('data-go')); if (s) s.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' }); return; }
     if (el.hasAttribute('data-tab')) {
-      var tb = el.getAttribute('data-tab'); setTab(tb);
+      var tb = el.getAttribute('data-tab'); setTab(tb); if (tb !== 'cart') lockNav();
       if (tb === 'home') window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
       if (tb === 'menu') $('#menu').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
       if (tb === 'contact') $('#contact').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
@@ -462,5 +468,5 @@
 
   if (!root.dataset.theme && window.matchMedia('(prefers-color-scheme: dark)').matches) root.dataset.theme = 'dark';
   renderStatic(); renderMenu(''); setTab('home'); runIntro();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+  window.BellaUI = { openSheet: openSheet, toast: toast, online: true };
 })();

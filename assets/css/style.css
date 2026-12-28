@@ -1,3 +1,5 @@
+@font-face{font-family:'Readex Pro';font-weight:160 700;font-display:swap;src:url(../fonts/readex-pro-arabic.woff2) format('woff2');unicode-range:U+20,U+A0,U+60C,U+61B,U+61F,U+621-63A,U+640-656,U+660-671,U+6A1,U+6A4,U+6BA,U+FD3E-FD3F}
+@font-face{font-family:'Readex Pro';font-weight:160 700;font-display:swap;src:url(../fonts/readex-pro-latin.woff2) format('woff2');unicode-range:U+21-7E,U+A1-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201E,U+2022,U+2026,U+2039-203A,U+20AC,U+2122,U+2212}
 :root{
   --bg:#F6E7E4;--bg2:#F1DCD8;--card:#FFFFFF;--ink:#3B1E1A;--mute:#7A5A55;--line:#EBD3CE;
   --acc:#A8435C;--acc-ink:#FFFFFF;--soft:#F3DADA;--tile:#F4E0DD;--wa:#1E7D4B;
@@ -139,23 +141,23 @@ a{color:inherit}
 footer.wrap{padding-top:26px;padding-bottom:130px;color:var(--mute);font-size:12.5px;text-align:center;line-height:1.8}
 
 /* floating liquid-glass nav */
-.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;width:min(340px,calc(100% - 32px));height:66px;border-radius:40px;padding:0 6px;transition:width .5s cubic-bezier(.34,1.3,.64,1),height .35s,bottom .35s}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;width:min(340px,calc(100% - 32px));height:66px;border-radius:40px;padding:0 6px;transition:width .22s cubic-bezier(.34,1.3,.64,1),height .18s,bottom .18s;touch-action:manipulation}
 .dock::before{content:"";position:absolute;top:1px;left:22%;right:22%;height:1px;background:rgba(255,255,255,.85);border-radius:1px}
-.dock .lens{position:absolute;top:6px;bottom:6px;border-radius:30px;background:var(--lens);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 4px 16px rgba(0,0,0,.12);transition:inset-inline-start .55s cubic-bezier(.34,1.45,.64,1),width .4s;pointer-events:none}
+.dock .lens{position:absolute;top:6px;bottom:6px;inset-inline-start:6px;width:calc((100% - 12px)/4);will-change:transform;border-radius:30px;background:var(--lens);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 4px 16px rgba(0,0,0,.12);transition:transform .26s cubic-bezier(.34,1.45,.64,1);pointer-events:none}
 .dock .tabs{position:relative;display:flex;height:100%}
-.tab{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--glass-ink);font-size:10.5px;font-weight:500;position:relative;transition:color .3s}
-.tab svg{width:22px;height:22px;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.tab{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--glass-ink);font-size:10.5px;font-weight:500;position:relative;transition:color .15s}
+.tab svg{width:22px;height:22px;transition:transform .2s ease-out}
 .tab.on{color:var(--acc)}
 .tab.on svg{transform:translateY(-1px) scale(1.08)}
-.tab span{max-height:16px;overflow:hidden;transition:opacity .25s,max-height .3s}
+.tab span{max-height:16px;overflow:hidden;transition:opacity .15s,max-height .18s}
 .tab .count{top:8px;inset-inline-end:calc(50% - 22px)}
 .dock.compact{width:min(240px,calc(100% - 32px));height:56px;bottom:calc(12px + env(safe-area-inset-bottom))}
 .dock.compact .tab span{opacity:0;max-height:0}
 
 /* sheets */
-.scrim{position:fixed;inset:0;z-index:60;background:rgba(30,12,14,.38);backdrop-filter:blur(2px);opacity:0;transition:opacity .3s}
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(30,12,14,.38);backdrop-filter:blur(2px);opacity:0;transition:opacity .2s}
 .scrim.show{opacity:1}
-.sheet{position:fixed;z-index:61;left:50%;bottom:0;width:min(560px,100%);max-height:92vh;transform:translate(-50%,104%);background:var(--bg);border-radius:30px 30px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;transition:transform .45s cubic-bezier(.2,.9,.2,1)}
+.sheet{position:fixed;z-index:61;left:50%;bottom:0;width:min(560px,100%);max-height:92vh;transform:translate(-50%,104%);background:var(--bg);border-radius:30px 30px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;transition:transform .28s cubic-bezier(.2,.9,.2,1);will-change:transform}
 .sheet.show{transform:translate(-50%,0)}
 @media (min-width:900px){.sheet{bottom:auto;top:50%;border-radius:30px;transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;transition:transform .35s,opacity .3s}.sheet.show{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}}
 .grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:10px auto 0;flex:none}
@@ -232,3 +234,24 @@ textarea:focus,.field input:focus{border-color:var(--acc)}
 .err{display:block;color:var(--acc);font-size:12.5px;margin-top:6px;min-height:0}
 .field.bad input,.field.bad textarea{border-color:var(--acc)}
 .exsauce{margin-top:10px}
+
+
+/* offline bar, install card, update bar */
+.offbar{display:none;height:32px;margin-top:8px;align-items:center;justify-content:center;font-size:12.5px;font-weight:500;background:var(--soft);color:var(--ink);white-space:nowrap}
+.offline .offbar{display:flex}
+.offline .top{padding-bottom:0}
+.offline .chips-bar{top:96px}
+.offline .sec{scroll-margin-top:162px}
+.btn:disabled{opacity:.55;cursor:default}
+.icard{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));z-index:39;width:min(400px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px;box-shadow:var(--shadow);transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.icard.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.icard .r{display:flex;align-items:center;gap:12px}
+.icard img{width:46px;height:46px;border-radius:13px}
+.icard b{display:block;font-size:14.5px;font-weight:600}
+.icard small{display:block;font-size:12.5px;color:var(--mute);line-height:1.6}
+.icard .btns{margin-top:12px}
+.icard .btn{height:44px;flex:1 1 120px;font-size:13.5px}
+#upd{z-index:45}
+#upd .r{justify-content:space-between;font-size:14px;font-weight:500}
+#upd .btn{flex:none;padding:0 20px}
+.steps{margin:6px 0 4px;padding-inline-start:22px;font-size:15px;line-height:2.1}

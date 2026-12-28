@@ -18,9 +18,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/readex-pro-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 <script>try{var t=localStorage.getItem('bella-theme');if(t)document.documentElement.dataset.theme=t;var l=localStorage.getItem('bella-lang');if(l==='en'){document.documentElement.lang='en';document.documentElement.dir='ltr'}}catch(e){}</script>
 </head>
@@ -46,6 +44,7 @@
       <button class="ibtn glass" id="cartTop" aria-label="السلة"></button>
     </div>
   </div>
+  <div class="offbar" id="offbar" role="status"></div>
 </header>
 
 <main id="home">
@@ -63,10 +62,13 @@
 
 <nav class="dock glass" id="dock" aria-label="التنقل"><div class="lens" id="lens"></div><div class="tabs" id="tabs"></div></nav>
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
+<div class="icard" id="icard" inert><div class="r"><img src="assets/icons/icon-192.png" alt=""><div><b id="icT"></b><small id="icS"></small></div></div><div class="btns"><button class="btn btn-acc" id="icY"></button><button class="btn btn-ghost" id="icN"></button></div></div>
+<div class="icard" id="upd" inert><div class="r"><span id="updT"></span><button class="btn btn-acc" id="updB"></button></div></div>
 <div id="layer"></div>
 
 <script src="assets/js/data.js"></script>
 <script src="assets/js/smart-search.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/pwa.js"></script>
 </body>
 </html>
