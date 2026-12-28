@@ -17,6 +17,7 @@
       browse: 'شوف المنيو', subtotal: 'المجموع', deliveryFee: 'التوصيل', feeNote: 'بتتأكد على واتساب', total: 'الإجمالي', checkout: 'كمّل الطلب',
       yourOrder: 'طلبك', checkoutTitle: 'بيانات الطلب', deliver: 'توصيل', pickup: 'استلام من الفرع', name: 'الاسم', phone: 'رقم الموبايل', address: 'العنوان بالتفصيل',
       addressPh: 'الشارع، أقرب علامة، الدور', orderNote: 'ملاحظات للطلب', pay: 'طريقة الدفع', cod: 'كاش عند الاستلام', instapay: 'إنستاباي', vf: 'فودافون كاش',
+      exSauce: 'نوع الصوص الإضافي', needExSauce: 'اختار نوع الصوص الإضافي', sent: 'الطلب اتبعت', backCart: 'ارجع للسلة', keepNote: 'السلة محفوظة لحد ما تدوس «الطلب اتبعت».', needName: 'اكتب الاسم', needPhone: 'اكتب رقم موبايل من 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015', waHello: 'السلام عليكم، ممكن أطلب من بيلا؟',
       payHint: 'بعد ما تبعت الطلب، بيلا هتبعتلك بيانات التحويل على واتساب، وانت تبعت صورة التحويل.', payTo: 'حوّل على', send: 'ابعت الطلب على واتساب',
       need: 'محتاجين الاسم ورقم الموبايل', needAddr: 'محتاجين العنوان للتوصيل', thanks: 'طلبك اتجهز', thanksP: 'لو واتساب ما فتحش، دوس على الزرار تاني أو كلّم بيلا.',
       orderNo: 'رقم الطلب', waAgain: 'افتح واتساب تاني', callNow: 'اتصل ببيلا', copy: 'انسخ الطلب', copied: 'اتنسخ', backMenu: 'رجوع للمنيو', orderWa: 'اطلب على واتساب',
@@ -30,6 +31,7 @@
       browse: 'Browse the menu', subtotal: 'Subtotal', deliveryFee: 'Delivery', feeNote: 'confirmed on WhatsApp', total: 'Total', checkout: 'Checkout',
       yourOrder: 'Your order', checkoutTitle: 'Order details', deliver: 'Delivery', pickup: 'Pickup', name: 'Name', phone: 'Mobile number', address: 'Full address',
       addressPh: 'Street, landmark, floor', orderNote: 'Order notes', pay: 'Payment', cod: 'Cash on delivery', instapay: 'InstaPay', vf: 'Vodafone Cash',
+      exSauce: 'Extra sauce type', needExSauce: 'Choose the extra sauce type', sent: 'Order sent', backCart: 'Back to cart', keepNote: 'Your cart stays saved until you tap “Order sent”.', needName: 'Please add your name', needPhone: 'Enter an 11-digit mobile number starting with 010, 011, 012 or 015', waHello: 'Hi Bella, can I place an order?',
       payHint: 'After you send the order, Bella will send you the transfer details on WhatsApp, and you send back a screenshot of the transfer.', payTo: 'Transfer to', send: 'Send order on WhatsApp',
       need: 'Please add your name and mobile number', needAddr: 'Please add your address for delivery', thanks: 'Your order is ready', thanksP: "If WhatsApp didn't open, tap the button again or call Bella.",
       orderNo: 'Order no.', waAgain: 'Open WhatsApp again', callNow: 'Call Bella', copy: 'Copy order', copied: 'Copied', backMenu: 'Back to menu', orderWa: 'Order on WhatsApp',
@@ -75,12 +77,19 @@
     return '<span class="price">' + money(p.price) + '</span>';
   };
   var isDrink = function (p) { return ['hot-coffee', 'iced-coffee', 'shakes', 'cold', 'winter'].indexOf(p.cat) > -1 && /هوت|قهوة|لاتيه|موكا|فرابيه|ماتشا|ميلك|موهيتو|أيس|سموزي|ريد|كابتشينو|إسبريسو|كورتادو|أمريكانو|نسكافيه|سيدر|فلات/.test(p.name.ar); };
+  var NO_CREAM = /^(turkish|espresso|iced-espresso|orange-cider|apple-cider|mj-|it-|rb-)/;
+  var BOBA_OK = function (p) { return p.cat === 'iced-coffee' || /^sm-/.test(p.id); };
   var extrasFor = function (p) {
     if (p.ask) return [];
     if (['desserts', 'waffle', 'winter', 'icecream', 'new'].indexOf(p.cat) > -1 && !isDrink(p)) return D.extras.filter(function (e) { return ['آيس كريم', 'كريمة', 'مكسرات', 'أي صوص', 'فستق'].indexOf(e.ar) > -1; });
-    if (isDrink(p)) return D.extras.filter(function (e) { return ['بوبا', 'كريمة'].indexOf(e.ar) > -1; });
+    if (isDrink(p)) return D.extras.filter(function (e) {
+      if (e.ar === 'بوبا') return BOBA_OK(p);
+      if (e.ar === 'كريمة') return !NO_CREAM.test(p.id);
+      return false;
+    });
     return [];
   };
+  var EX_SAUCE = D.extras.map(function (e) { return e.ar; }).indexOf('أي صوص');
 
   /* ---------- cart ---------- */
   var cart = [];
@@ -93,13 +102,13 @@
     var p = byId[l.id], bits = [];
     if (p.options) bits.push(L(p.options[l.opt || 0]));
     if (l.sauce != null) bits.push(L(D.sauces[l.sauce]));
-    (l.extras || []).forEach(function (i) { bits.push('+ ' + L(D.extras[i])); });
+    (l.extras || []).forEach(function (i) { bits.push('+ ' + L(D.extras[i]) + (i === EX_SAUCE && l.exSauce != null ? ': ' + L(D.sauces[l.exSauce]) : '')); });
     if (l.note) bits.push('«' + l.note + '»');
     return bits.join(' · ');
   };
   var addLine = function (l) {
-    var key = JSON.stringify([l.id, l.opt || 0, l.sauce, (l.extras || []).slice().sort(), l.note || '']);
-    var ex = cart.filter(function (c) { return JSON.stringify([c.id, c.opt || 0, c.sauce, (c.extras || []).slice().sort(), c.note || '']) === key; })[0];
+    var key = JSON.stringify([l.id, l.opt || 0, l.sauce, (l.extras || []).slice().sort(), l.exSauce, l.note || '']);
+    var ex = cart.filter(function (c) { return JSON.stringify([c.id, c.opt || 0, c.sauce, (c.extras || []).slice().sort(), c.exSauce, c.note || '']) === key; })[0];
     if (ex) ex.qty += l.qty; else cart.push(l);
     saveCart(); toast(t('added')); bump();
   };
@@ -137,7 +146,7 @@
     $('#contact').innerHTML =
       '<div class="c-photo rv"><img src="' + IMG + 'storefront.webp" alt="' + esc(lang === 'en' ? 'Bella storefront on the Corniche' : 'واجهة بيلا على الكورنيش') + '" loading="lazy"></div>' +
       '<div class="c-card rv"><h2>' + t('branch') + '</h2><p>' + esc(L(S.address)) + '<br>' + esc(L(S.hours)) + ' · ' + t('delivery') + '</p>' +
-      '<div class="btns"><a class="btn btn-wa" href="' + waLink(lang === 'en' ? 'Hi Bella, I would like to order' : 'السلام عليكم، عايز أطلب من بيلا') + '" target="_blank" rel="noopener">' + I.wa + t('orderWa') + '</a>' +
+      '<div class="btns"><a class="btn btn-wa" href="' + waLink(t('waHello')) + '" target="_blank" rel="noopener">' + I.wa + t('orderWa') + '</a>' +
       '<a class="btn btn-call" href="' + telLink + '">' + I.phone + t('callNow') + '</a></div>' +
       '<div class="btns" style="margin-top:10px"><a class="btn btn-ghost" href="' + S.maps + '" target="_blank" rel="noopener">' + I.pin + t('map') + '</a></div>' +
       '<div class="socials"><a href="' + S.facebook + '" target="_blank" rel="noopener" aria-label="Facebook">' + I.fb + '</a><a href="' + S.instagram + '" target="_blank" rel="noopener" aria-label="Instagram">' + I.ig + '</a><a href="' + S.tiktok + '" target="_blank" rel="noopener" aria-label="TikTok">' + I.tt + '</a></div></div>';
@@ -152,7 +161,12 @@
   }
   function rowHtml(p) {
     return '<button class="row" data-open="' + p.id + '"><span class="nm">' + esc(L(p.name)) + (p.options ? ' <small style="color:var(--mute)">(' + p.options.map(function (o) { return L(o) + ' ' + o.price; }).join(' / ') + ')</small>' : '') + '</span>' +
-      priceHtml(p) + '<span class="add" aria-hidden="true">' + I.plus + '</span></button>';
+      priceHtml(p) + (p.ask ? '' : '<span class="add" aria-hidden="true">' + I.plus + '</span>') + '</button>';
+  }
+  function gridHtml(items) {
+    var withImg = items.filter(function (p) { return p.img; }), noImg = items.filter(function (p) { return !p.img; });
+    return (withImg.length ? '<div class="grid">' + withImg.map(cardHtml).join('') + '</div>' : '') +
+      (noImg.length ? '<div class="list rv">' + noImg.map(rowHtml).join('') + '</div>' : '');
   }
   function renderMenu(query) {
     var q = (query || '').trim().toLowerCase(), html = '', any = false;
@@ -162,7 +176,7 @@
       html += '<section class="sec" id="c-' + c.id + '"><div class="sec-h"><h2>' + esc(L(c.name)) + '</h2><span>' + items.length + ' ' + t('items') + '</span></div>' +
         (L(c.note) ? '<p class="sec-note">' + esc(L(c.note)) + '</p>' : '') +
         (c.banner && !q ? '<div class="banner rv"><img src="' + IMG + c.banner + '" alt="" loading="lazy"></div>' : '') +
-        (c.layout === 'list' ? '<div class="list rv">' + items.map(rowHtml).join('') + '</div>' : '<div class="grid">' + items.map(cardHtml).join('') + '</div>') + '</section>';
+        (c.layout === 'list' ? '<div class="list rv">' + items.map(rowHtml).join('') + '</div>' : gridHtml(items)) + '</section>';
     });
     $('#sections').innerHTML = any ? html : '<p class="empty">' + t('noResults') + '</p>';
     observeReveal(); observeSections();
@@ -206,7 +220,8 @@
     if (p.options) body += '<div class="grp"><h4>' + t('choose') + '</h4>' + optGroup('opt', p.options, 0) + '</div>';
     if (p.sauce) body += '<div class="grp"><h4>' + t('sauce') + '</h4>' + optGroup('sauce', D.sauces, 0) + '</div>';
     var ex = extrasFor(p);
-    if (ex.length) body += '<div class="grp"><h4>' + t('extras') + '</h4><div class="opts">' + ex.map(function (e) { var i = D.extras.indexOf(e); return '<label class="opt"><input type="checkbox" name="ex" value="' + i + '"><span>' + esc(L(e)) + ' <em>+' + money(e.price) + '</em></span></label>'; }).join('') + '</div></div>';
+    if (ex.length) body += '<div class="grp"><h4>' + t('extras') + '</h4><div class="opts">' + ex.map(function (e) { var i = D.extras.indexOf(e); return '<label class="opt"><input type="checkbox" name="ex" value="' + i + '"><span>' + esc(L(e)) + ' <em>+' + money(e.price) + '</em></span></label>'; }).join('') + '</div>' +
+      (ex.indexOf(D.extras[EX_SAUCE]) > -1 ? '<div class="exsauce" id="exs" hidden><h4>' + t('exSauce') + '</h4>' + optGroup('exsauce', D.sauces, -1) + '<span class="err" id="exsErr"></span></div>' : '') + '</div>';
     body += '<div class="grp"><h4>' + t('qty') + '</h4><div class="qty"><button type="button" data-q="-1" aria-label="-">−</button><output id="pq">1</output><button type="button" data-q="1" aria-label="+">+</button></div></div>' +
       '<div class="field"><label for="pn">' + t('note') + '</label><input id="pn" maxlength="80" placeholder="' + esc(t('notePh')) + '"></div>';
     var foot2 = '<button class="btn btn-acc" id="padd" style="width:100%">' + I.bag + '<span id="ptot"></span></button>';
@@ -217,12 +232,19 @@
         var opt = o ? +o.value : 0;
         var sauceOk = !!p.sauce && (!p.options || /أي صوص|any sauce/i.test(p.options[opt].ar + ' ' + p.options[opt].en));
         var sg = $('input[name=sauce]', sh); if (sg) sg.closest('.grp').style.display = sauceOk ? '' : 'none';
-        return { id: p.id, opt: opt, sauce: sauceOk && s ? +s.value : null, extras: $$('input[name=ex]:checked', sh).map(function (x) { return +x.value; }), note: ($('#pn', sh).value || '').trim(), qty: qty };
+        var extras = $$('input[name=ex]:checked', sh).map(function (x) { return +x.value; });
+        var exs = $('#exs', sh), es = $('input[name=exsauce]:checked', sh), wantEx = extras.indexOf(EX_SAUCE) > -1;
+        if (exs) { exs.hidden = !wantEx; if (!wantEx) $('#exsErr', sh).textContent = ''; }
+        return { id: p.id, opt: opt, sauce: sauceOk && s ? +s.value : null, extras: extras, exSauce: wantEx && es ? +es.value : null, note: ($('#pn', sh).value || '').trim(), qty: qty };
       };
       var upd = function () { var l = sel(); $('#ptot', sh).textContent = t('addToCart') + ' · ' + money(lineUnit(l) * qty); };
       sh.addEventListener('change', upd);
       $$('[data-q]', sh).forEach(function (b) { b.addEventListener('click', function () { qty = Math.max(1, Math.min(20, qty + +b.getAttribute('data-q'))); $('#pq', sh).textContent = qty; upd(); }); });
-      $('#padd', sh).addEventListener('click', function () { addLine(sel()); closeSheet(); });
+      $('#padd', sh).addEventListener('click', function () {
+        var l = sel();
+        if (l.extras.indexOf(EX_SAUCE) > -1 && l.exSauce == null) { $('#exsErr', sh).textContent = t('needExSauce'); $('#exs', sh).scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+        addLine(l); closeSheet();
+      });
       upd();
     });
   }
@@ -249,13 +271,13 @@
     var pays = [{ ar: t('cod'), en: t('cod') }, { ar: t('instapay'), en: t('instapay') }, { ar: t('vf'), en: t('vf') }];
     var body = '<div class="seg" id="mode"><button type="button" data-m="deliver">' + t('deliver') + '</button><button type="button" data-m="pickup">' + t('pickup') + '</button></div>' +
       '<p class="hint" id="pickHint">' + t('pickHint') + '</p>' +
-      '<div class="field"><label for="fn">' + t('name') + '</label><input id="fn" autocomplete="name" value="' + esc(form.name) + '"></div>' +
-      '<div class="field"><label for="fp">' + t('phone') + '</label><input id="fp" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="' + esc(form.phone) + '"></div>' +
-      '<div class="field" id="addrF"><label for="fa">' + t('address') + '</label><textarea id="fa" rows="2" autocomplete="street-address" placeholder="' + esc(t('addressPh')) + '">' + esc(form.address) + '</textarea></div>' +
+      '<div class="field" id="fnF"><label for="fn">' + t('name') + '</label><input id="fn" autocomplete="name" value="' + esc(form.name) + '"><span class="err" id="fnE"></span></div>' +
+      '<div class="field" id="fpF"><label for="fp">' + t('phone') + '</label><input id="fp" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" value="' + esc(form.phone) + '"><span class="err" id="fpE"></span></div>' +
+      '<div class="field" id="addrF"><label for="fa">' + t('address') + '</label><textarea id="fa" rows="2" autocomplete="street-address" placeholder="' + esc(t('addressPh')) + '">' + esc(form.address) + '</textarea><span class="err" id="faE"></span></div>' +
       '<div class="field"><label for="fo">' + t('orderNote') + '</label><input id="fo" maxlength="140" value="' + esc(form.note) + '"></div>' +
       '<div class="grp"><h4>' + t('pay') + '</h4><div class="pay">' + optGroup('pay', pays, form.pay).replace('<div class="opts">', '').replace(/<\/div>$/, '') + '</div><p class="hint" id="payHint"></p></div>' +
       '<div style="margin-top:12px"><div class="sum total"><span>' + t('total') + '</span><span>' + money(cartTotal()) + '</span></div><p class="hint">' + t('deliveryFee') + ': ' + t('feeNote') + '</p></div>';
-    openSheet(t('checkoutTitle'), body, '<p class="hint" id="err" role="alert" style="color:var(--acc);margin:0 0 8px"></p><button class="btn btn-wa" id="send" style="width:100%">' + I.wa + t('send') + '</button>', function (sh) {
+    openSheet(t('checkoutTitle'), body, '<button class="btn btn-wa" id="send" style="width:100%">' + I.wa + t('send') + '</button>', function (sh) {
       var setMode = function (m) { form.mode = m; $$('[data-m]', sh).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); }); $('#addrF', sh).style.display = m === 'deliver' ? '' : 'none'; $('#pickHint', sh).style.display = m === 'pickup' ? '' : 'none'; };
       var setPay = function () {
         var v = +($('input[name=pay]:checked', sh) || { value: 0 }).value; form.pay = v;
@@ -265,16 +287,35 @@
       $$('[data-m]', sh).forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-m')); }); });
       sh.addEventListener('change', setPay); setMode(form.mode); setPay();
       $('#send', sh).addEventListener('click', function () {
-        form.name = $('#fn', sh).value.trim(); form.phone = $('#fp', sh).value.trim(); form.address = $('#fa', sh).value.trim(); form.note = $('#fo', sh).value.trim();
-        if (!form.name || !/^[+\d][\d\s-]{6,}$/.test(form.phone)) { $('#err', sh).textContent = t('need'); return; }
-        if (form.mode === 'deliver' && !form.address) { $('#err', sh).textContent = t('needAddr'); return; }
+        form.name = $('#fn', sh).value.trim(); form.address = $('#fa', sh).value.trim(); form.note = $('#fo', sh).value.trim();
+        form.phone = normPhone($('#fp', sh).value); $('#fp', sh).value = form.phone;
+        var errs = {};
+        if (!form.name) errs.fn = t('needName');
+        if (!/^01[0125]\d{8}$/.test(form.phone)) errs.fp = t('needPhone');
+        if (form.mode === 'deliver' && !form.address) errs.fa = t('needAddr');
+        ['fn', 'fp', 'fa'].forEach(function (k) { $('#' + k + 'E', sh).textContent = errs[k] || ''; $('#' + k, sh).closest('.field').classList.toggle('bad', !!errs[k]); });
+        var first = ['fn', 'fp', 'fa'].filter(function (k) { return errs[k]; })[0];
+        if (first) { $('#' + first, sh).focus(); return; }
         try { localStorage.setItem('bella-form', JSON.stringify({ name: form.name, phone: form.phone, address: form.address })); } catch (e) {}
-        var no = 'BL-' + Date.now().toString(36).toUpperCase().slice(-6);
+        var no = orderNo();
         var msg = buildMsg(no);
         window.open(waLink(msg), '_blank', 'noopener');
-        var lastMsg = msg; cart = []; saveCart(); openDone(no, lastMsg);
+        // Keep the cart until the customer confirms the order was sent.
+        openDone(no, msg);
       });
     });
+  }
+  function normPhone(v) {
+    return String(v || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); })
+      .replace(/[\s\-()]/g, '').replace(/^(\+?20)(?=1)/, '0');
+  }
+  // Same unchanged cart keeps its order number; a changed cart gets a new one.
+  function orderNo() {
+    var sig = JSON.stringify(cart.map(function (l) { return [l.id, l.opt || 0, l.sauce, l.extras || [], l.exSauce, l.note || '', l.qty]; }));
+    var prev = null; try { prev = JSON.parse(localStorage.getItem('bella-order') || 'null'); } catch (e) {}
+    var no = prev && prev.sig === sig ? prev.no : 'BL-' + Date.now().toString(36).toUpperCase().slice(-6);
+    try { localStorage.setItem('bella-order', JSON.stringify({ sig: sig, no: no })); } catch (e) {}
+    return no;
   }
   function buildMsg(no) {
     var ar = lang !== 'en', pays = [t('cod'), t('instapay'), t('vf')];
@@ -290,8 +331,11 @@
   function openDone(no, msg) {
     var body = '<div class="done"><div class="ok">' + I.check + '</div><h4 class="p-name">' + t('thanks') + '</h4><p class="p-desc">' + t('orderNo') + ': <b dir="ltr">' + no + '</b></p><p class="p-desc">' + t('thanksP') + '</p></div>';
     var foot = '<div class="btns"><a class="btn btn-wa" href="' + waLink(msg) + '" target="_blank" rel="noopener">' + I.wa + t('waAgain') + '</a><a class="btn btn-call" href="' + telLink + '">' + I.phone + t('callNow') + '</a></div>' +
-      '<div class="btns" style="margin-top:10px"><button class="btn btn-ghost" id="copyO">' + t('copy') + '</button><button class="btn btn-ghost" data-close data-gomenu>' + t('backMenu') + '</button></div>';
+      '<div class="btns" style="margin-top:10px"><button class="btn btn-acc" id="sentO">' + t('sent') + '</button><button class="btn btn-ghost" id="backO">' + t('backCart') + '</button></div>' +
+      '<div class="btns" style="margin-top:10px"><button class="btn btn-ghost" id="copyO">' + t('copy') + '</button></div><p class="hint" style="text-align:center">' + t('keepNote') + '</p>';
     openSheet(t('yourOrder'), body, foot, function (sh) {
+      $('#sentO', sh).addEventListener('click', function () { cart = []; saveCart(); try { localStorage.removeItem('bella-order'); } catch (e) {} closeSheet(); toast(t('sent')); });
+      $('#backO', sh).addEventListener('click', openCart);
       $('#copyO', sh).addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(function () { toast(t('copied')); }, function () {}); });
     });
   }
