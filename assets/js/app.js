@@ -17,7 +17,7 @@
       browse: 'شوف المنيو', subtotal: 'المجموع', deliveryFee: 'التوصيل', feeNote: 'بتتأكد على واتساب', total: 'الإجمالي', checkout: 'كمّل الطلب',
       yourOrder: 'طلبك', checkoutTitle: 'بيانات الطلب', deliver: 'توصيل', pickup: 'استلام من الفرع', name: 'الاسم', phone: 'رقم الموبايل', address: 'العنوان بالتفصيل',
       addressPh: 'الشارع، أقرب علامة، الدور', orderNote: 'ملاحظات للطلب', pay: 'طريقة الدفع', cod: 'كاش عند الاستلام', instapay: 'إنستاباي', vf: 'فودافون كاش',
-      exSauce: 'نوع الصوص الإضافي', needExSauce: 'اختار نوع الصوص الإضافي', sent: 'الطلب اتبعت', backCart: 'ارجع للسلة', keepNote: 'السلة محفوظة لحد ما تدوس «الطلب اتبعت».', needName: 'اكتب الاسم', needPhone: 'اكتب رقم موبايل من 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015', waHello: 'السلام عليكم، ممكن أطلب من بيلا؟',
+      results: 'نتايج البحث', maybe: 'مالقيناش "%s" بالظبط، يمكن تقصد:', noMatch: 'مالقيناش "%s". دي أصناف ممكن تعجبك:', exSauce: 'نوع الصوص الإضافي', needExSauce: 'اختار نوع الصوص الإضافي', sent: 'الطلب اتبعت', backCart: 'ارجع للسلة', keepNote: 'السلة محفوظة لحد ما تدوس «الطلب اتبعت».', needName: 'اكتب الاسم', needPhone: 'اكتب رقم موبايل من 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015', waHello: 'السلام عليكم، ممكن أطلب من بيلا؟',
       payHint: 'بعد ما تبعت الطلب، بيلا هتبعتلك بيانات التحويل على واتساب، وانت تبعت صورة التحويل.', payTo: 'حوّل على', send: 'ابعت الطلب على واتساب',
       need: 'محتاجين الاسم ورقم الموبايل', needAddr: 'محتاجين العنوان للتوصيل', thanks: 'طلبك اتجهز', thanksP: 'لو واتساب ما فتحش، دوس على الزرار تاني أو كلّم بيلا.',
       orderNo: 'رقم الطلب', waAgain: 'افتح واتساب تاني', callNow: 'اتصل ببيلا', copy: 'انسخ الطلب', copied: 'اتنسخ', backMenu: 'رجوع للمنيو', orderWa: 'اطلب على واتساب',
@@ -31,7 +31,7 @@
       browse: 'Browse the menu', subtotal: 'Subtotal', deliveryFee: 'Delivery', feeNote: 'confirmed on WhatsApp', total: 'Total', checkout: 'Checkout',
       yourOrder: 'Your order', checkoutTitle: 'Order details', deliver: 'Delivery', pickup: 'Pickup', name: 'Name', phone: 'Mobile number', address: 'Full address',
       addressPh: 'Street, landmark, floor', orderNote: 'Order notes', pay: 'Payment', cod: 'Cash on delivery', instapay: 'InstaPay', vf: 'Vodafone Cash',
-      exSauce: 'Extra sauce type', needExSauce: 'Choose the extra sauce type', sent: 'Order sent', backCart: 'Back to cart', keepNote: 'Your cart stays saved until you tap “Order sent”.', needName: 'Please add your name', needPhone: 'Enter an 11-digit mobile number starting with 010, 011, 012 or 015', waHello: 'Hi Bella, can I place an order?',
+      results: 'Search results', maybe: 'We couldn’t find "%s" exactly. Did you mean:', noMatch: 'No match for "%s". You might like these:', exSauce: 'Extra sauce type', needExSauce: 'Choose the extra sauce type', sent: 'Order sent', backCart: 'Back to cart', keepNote: 'Your cart stays saved until you tap “Order sent”.', needName: 'Please add your name', needPhone: 'Enter an 11-digit mobile number starting with 010, 011, 012 or 015', waHello: 'Hi Bella, can I place an order?',
       payHint: 'After you send the order, Bella will send you the transfer details on WhatsApp, and you send back a screenshot of the transfer.', payTo: 'Transfer to', send: 'Send order on WhatsApp',
       need: 'Please add your name and mobile number', needAddr: 'Please add your address for delivery', thanks: 'Your order is ready', thanksP: "If WhatsApp didn't open, tap the button again or call Bella.",
       orderNo: 'Order no.', waAgain: 'Open WhatsApp again', callNow: 'Call Bella', copy: 'Copy order', copied: 'Copied', backMenu: 'Back to menu', orderWa: 'Order on WhatsApp',
@@ -67,6 +67,17 @@
   /* ---------- data helpers ---------- */
   var ALL = []; D.categories.forEach(function (c) { c.items.forEach(function (p) { p.cat = c.id; ALL.push(p); }); });
   var byId = {}; ALL.forEach(function (p) { byId[p.id] = p; });
+  var catById = {}; D.categories.forEach(function (c) { catById[c.id] = c; });
+  var SYNONYMS = [['فستق','بستاشيو','pistachio'],['مانجو','مانجا','mango'],
+    ['شوكولاته','شوكليت','شيكولاته','شوكلاته','chocolate'],
+    ['كيك','كيكه','تورته','جاتوه','cake'],['قهوه','كوفي','coffee'],
+    ['ايس كريم','جيلاتي','بوظه'],['سخن','سخنه','هوت'],
+    ['ساقع','ساقعه','مثلج','ايس'],['فراوله','ستروبري']];
+  var search = SmartSearch(ALL.map(function (p) {
+    var c = catById[p.cat];
+    return { item: p, title: [p.name.ar, p.name.en],
+      more: [p.desc.ar, p.desc.en, c.name.ar, c.name.en].concat((p.options || []).reduce(function (a, o) { return a.concat([o.ar, o.en]); }, [])) };
+  }), SYNONYMS);
   var minPrice = function (p) { return p.options ? Math.min.apply(null, p.options.map(function (o) { return o.price; })) : p.price; };
   var priceHtml = function (p) {
     if (p.ask) return '<span class="askp">' + t('ask') + '</span>';
@@ -168,8 +179,22 @@
     return (withImg.length ? '<div class="grid">' + withImg.map(cardHtml).join('') + '</div>' : '') +
       (noImg.length ? '<div class="list rv">' + noImg.map(rowHtml).join('') + '</div>' : '');
   }
+  function renderSearch(query) {
+    var r = search(query), q = esc(query.trim()), html;
+    if (r.items.length) {
+      html = '<section class="sec" id="c-results"><div class="sec-h"><h2>' + t('results') + '</h2><span>' + r.items.length + ' ' + t('items') + '</span></div>' +
+        (r.exact ? '' : '<p class="sec-note">' + t('maybe').replace('%s', q) + '</p>') +
+        '<div class="list rv">' + r.items.map(rowHtml).join('') + '</div></section>';
+    } else {
+      var pop = ALL.filter(function (p) { return p.img && !p.ask; }).slice(0, 6);
+      html = '<section class="sec" id="c-results"><p class="sec-note" style="margin-top:4px">' + t('noMatch').replace('%s', q) + '</p><div class="grid">' + pop.map(cardHtml).join('') + '</div></section>';
+    }
+    $('#sections').innerHTML = html;
+    observeReveal(); observeSections();
+  }
   function renderMenu(query) {
-    var q = (query || '').trim().toLowerCase(), html = '', any = false;
+    if ((query || '').trim()) return renderSearch(query);
+    var q = '', html = '', any = false;
     D.categories.forEach(function (c) {
       var items = c.items.filter(function (p) { return !q || (p.name.ar + ' ' + p.name.en + ' ' + (p.desc.ar || '') + ' ' + (p.desc.en || '')).toLowerCase().indexOf(q) > -1; });
       if (!items.length) return; any = true;
