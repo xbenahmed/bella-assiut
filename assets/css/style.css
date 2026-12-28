@@ -274,21 +274,20 @@ textarea:focus,.field input:focus{border-color:var(--acc)}
 @media (max-width:899px){.grab,.sh-h{touch-action:none}.sh-h{margin-top:-14px;padding-top:24px}}
 footer svg{display:block}
 
-/* install section on the home screen */
-.inst{margin-top:18px}
-.inst-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.inst-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
-.inst-ic{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;flex:none}
-.inst-ic svg{width:22px;height:22px}
-.inst-t{flex:1;min-width:0}
-.inst-t h2{margin:0;font-size:16px;font-weight:600;line-height:1.5}
-.inst-t p{margin:2px 0 0;font-size:13px;color:var(--mute);line-height:1.7}
-.inst .x{flex:none}
+/* install button in the top bar and its guide sheet */
+.inst-btn svg{width:20px;height:20px}
+.inst-btn.big{background:var(--acc);color:var(--acc-ink);padding:0 14px;box-shadow:none;animation:instPulse 1.6s ease-out 3}
+.inst-btn.big span{font-size:13px;font-weight:600;white-space:nowrap}
+.inst-btn .s{display:none}
+@media (max-width:389px){.inst-btn .l{display:none}.inst-btn .s{display:inline}}
+@media (max-width:359px){.inst-btn.big{padding:0 13px}.inst-btn .s{display:none}}
+@keyframes instPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 45%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@media (prefers-reduced-motion:reduce){.inst-btn.big{animation:none}}
+.inst-sub{margin:0 0 14px;font-size:13px;color:var(--mute);line-height:1.7}
 .inst-go{width:100%;margin-top:12px}
 .inst-go svg{width:20px;height:20px}
 .inst-note{margin:12px 0 0;font-size:13px;color:var(--mute);line-height:1.7}
-.inst-steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.inst-steps{list-style:none;margin:14px 0 4px;padding:0;display:grid;gap:12px}
 .inst-steps li{display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.6}
 .inst-n{width:40px;height:40px;border-radius:13px;background:var(--soft);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;flex:none}
 .inst-n svg{width:20px;height:20px}
-@media (min-width:900px){.inst-steps{grid-template-columns:repeat(3,1fr)}.inst-steps li{flex-direction:column;align-items:flex-start;text-align:start}}
